@@ -1,0 +1,28 @@
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Keras Tuner working directories -----------------------------------------
+tuner/
+
+# --- raw / derived data ------------------------------------------------------
+#  The SHARP CSV archive (~2.8M frames) and the split parquet files are not
+#  redistributed here; see README -> Data availability. Placing them under the
+#  paths below keeps them out of version control if you regenerate them locally.
+data/text/
+data/CSV/
+data/exported_data_for_collaborators/
+*.parquet
+
+# --- editors / OS ------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- secrets -----------------------------------------------------------------
+apikey.txt
+.env

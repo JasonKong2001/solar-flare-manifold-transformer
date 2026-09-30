@@ -1,0 +1,21 @@
+{
+  "K_Value": 3000,
+  "Dropped_Seq": 232319,
+  "Remaining_Pos_Rate": 0.05029129981994629,
+  "Test_TSS": 0.7466351633719723,
+  "Test_HSS2": 0.2540972227519549,
+  "Test_AUC": 0.9450658753560753,
+  "Val_TSS": 0.6567081240735175,
+  "Val_HSS2": 0.27746759243004515,
+  "Threshold": 0.4088944723618091,
+  "Used_Stacking": false,
+  "Best_HP": {
+    "d_model": 128,
+    "n_heads": 8,
+    "dropout": 0.4,
+    "learning_rate": 0.0001,
+    "fl_gamma": 0.0,
+    "fl_alpha": 0.8500000000000001,
+    "l2": 0.005
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "d_model": 128,
+  "n_heads": 8,
+  "dropout": 0.4,
+  "learning_rate": 0.0001,
+  "fl_gamma": 0.0,
+  "fl_alpha": 0.8500000000000001,
+  "l2": 0.005
+}

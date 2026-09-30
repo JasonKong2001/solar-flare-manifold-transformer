@@ -1,0 +1,42 @@
+# ============================================================================
+#  Manifold-Gated Transformer for Solar Flare Forecasting
+#  Dependencies
+# ============================================================================
+#  Install:  pip install -r requirements.txt
+#
+#  NOTE ON VERSIONS
+#  ----------------
+#  These are not pinned: the published run was produced on the authors' server
+#  and the exact version set was not recorded. The constraints below are the
+#  minimum versions known to provide every API used by the code. If you need
+#  bit-exact reproduction of the published metrics, prefer the shipped
+#  artifacts/ directory (trained weights + calibrator + manifold) over
+#  re-training from scratch, since Keras/TF initialisation and cuDNN kernels
+#  differ across versions.
+# ============================================================================
+
+# --- core pipeline -----------------------------------------------------------
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+tensorflow>=2.15
+keras-tuner>=1.4
+joblib>=1.3
+
+# --- pipeline: manifold construction (Barnes-Hut t-SNE) ----------------------
+openTSNE>=0.7
+
+# --- pipeline: figures -------------------------------------------------------
+matplotlib>=3.7
+seaborn>=0.12
+
+# --- data retrieval (JSOC) ---------------------------------------------------
+#  data/sharp_download.py shells out to `curl`; only `requests` is needed by the
+#  serving code. `drms` is required only if you use the drms-based export path.
+requests>=2.31
+drms>=0.6
+
+# --- operational serving -----------------------------------------------------
+flask>=3.0
+flask-cors>=4.0
+lightgbm>=4.0

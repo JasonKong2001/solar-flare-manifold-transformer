@@ -1,0 +1,11 @@
+{
+  "n_c24_train": 992,
+  "n_c24_val": 165,
+  "n_c24_test": 166,
+  "n_c25_train": 787,
+  "n_c25_val": 131,
+  "n_c25_test": 132,
+  "total_train": 1779,
+  "total_val": 296,
+  "total_test": 298
+}
