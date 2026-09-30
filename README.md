@@ -79,7 +79,7 @@ Raw inputs are public and are **not** redistributed here.
 | Source | Product | Access |
 |---|---|---|
 | SDO/HMI | SHARP CEA vector magnetograms, `hmi.sharp_cea_720s_nrt` | [JSOC, Stanford](http://jsoc.stanford.edu/) |
-| SDO/HMI | Lorentz-force parameters, `cgem.Lorentz` (fallback for six keywords) | [JSOC, Stanford](http://jsoc.stanford.edu/) |
+| SDO/HMI | Lorentz-force parameters, `cgem.Lorentz` (retrieved alongside SHARP) | [JSOC, Stanford](http://jsoc.stanford.edu/) |
 | NOAA SWPC | GOES X-ray flare event list | [NCEI](https://www.ngdc.noaa.gov/stp/space-weather.html) |
 
 Retrieval is implemented in two scripts:
@@ -99,9 +99,12 @@ Retrieval is implemented in two scripts:
   | `cgem.Lorentz` | `T_REC`, `HARPNUM`, `TOTFX`, `TOTFY`, `TOTFZ`, `EPSX`, `EPSY`, `EPSZ` | fallback |
 
   Six keywords (`TOTFX`, `TOTFY`, `TOTFZ`, `EPSX`, `EPSY`, `EPSZ`) appear in both
-  series. The merge takes the SHARP value where present and falls back to the
-  CGEM value otherwise (`combine_first`), then drops the suffixed columns.
-  Output files are named `sharp_cgem_YYYY_MM.csv`.
+  series. The script intends to merge them with `suffixes=('_sharp', '_cgem')`
+  and then to collapse the pairs back to the plain names, keeping the SHARP value
+  where present. In practice pandas' default `_x` / `_y` suffixes were produced
+  in 15 of the 186 monthly files, so that collapse step did not match and the
+  suffixed columns survived — see the note under "Method" below. Output files
+  are named `sharp_cgem_YYYY_MM.csv`.
 
 - **`data/sharp_download.py`** — the operational path. Queries the JSOC AJAX
   endpoint for `hmi.sharp_cea_720s_nrt` with an explicit 30-keyword list and a
@@ -118,12 +121,23 @@ labels).
 
 ## Method
 
-1. **Feature engineering.** The 25 base SHARP parameters are expanded into 145
-   candidates (base, temporal first/second differences, rolling means and
-   slopes, physics-based ratios and log terms). Degree-2 interaction-only
-   polynomial terms bring the pool to 10,585. A Random Forest (50 trees, depth
-   10) ranks them by Gini importance on a stratified 100,000-sample subset; the
-   top 35 are retained.
+1. **Feature engineering.** The 25 base SHARP parameters are expanded into 140
+   candidates: the 25 base parameters, 100 temporal-evolution features (first and
+   second differences, 6-step rolling means, 12-step rolling slopes) and 15
+   physics-based ratio and log features. Degree-2 interaction-only polynomial
+   terms bring the pool to 9,870. A Random Forest (50 trees, depth 10) ranks them
+   by Gini importance on a stratified 100,000-sample subset; the top 35 are
+   retained.
+
+   > **Note on the corpus.** In 15 of the 186 monthly retrieval files the six
+   > Lorentz-force keywords (`TOTFX`, `TOTFY`, `TOTFZ`, `EPSX`, `EPSY`, `EPSZ`)
+   > were written with pandas' default `_x` / `_y` merge suffixes instead of the
+   > plain names. The pipeline reads columns by plain name, so those six
+   > parameters are absent for those 15 months, and the twelve suffixed columns
+   > additionally enter the candidate pool when all files are concatenated.
+   > None of the 35 selected features references either the six parameters or the
+   > suffixed columns, so the trained model and every reported metric are
+   > unaffected.
 
 2. **Stratified Cycle Split.** Active regions are assigned to Cycle 24 or 25 by
    their first observation year (boundary 2020-01-01), sorted chronologically
