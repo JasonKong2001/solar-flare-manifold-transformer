@@ -121,13 +121,14 @@ labels).
 
 ## Method
 
-1. **Feature engineering.** The 25 base SHARP parameters are expanded into 140
+1. **Feature engineering.** The 25 base SHARP parameters are expanded into 145
    candidates: the 25 base parameters, 100 temporal-evolution features (first and
-   second differences, 6-step rolling means, 12-step rolling slopes) and 15
-   physics-based ratio and log features. Degree-2 interaction-only polynomial
-   terms bring the pool to 9,870. A Random Forest (50 trees, depth 10) ranks them
-   by Gini importance on a stratified 100,000-sample subset; the top 35 are
-   retained.
+   second differences, 6-step rolling means, 12-step rolling slopes) and 20
+   physics-based features (five named dimensionless ratios in `eng_basic`, eight
+   further ratios in `eng_adv`, and seven log-compressed quantities). Degree-2
+   interaction-only polynomial terms bring the pool to 10,585. A Random Forest
+   (50 trees, depth 10) ranks them by Gini importance on a stratified
+   100,000-sample subset; the top 35 are retained.
 
    > **Note on the corpus.** In 15 of the 186 monthly retrieval files the six
    > Lorentz-force keywords (`TOTFX`, `TOTFY`, `TOTFZ`, `EPSX`, `EPSY`, `EPSZ`)
