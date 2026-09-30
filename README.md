@@ -22,7 +22,10 @@ pipeline/
                                   feature engineering, split, t-SNE manifold,
                                   gating, Transformer training, calibration)
 data/
-  sharp_download.py               JSOC retrieval for hmi.sharp_cea_720s_nrt
+  sharp_bulk_download.ipynb       Historical bulk retrieval of hmi.sharp_cea_720s
+                                  (2010-2025, rolling monthly -> sharp_YYYY_MM.csv)
+  sharp_download.py               Operational incremental retrieval used by the
+                                  live service (hmi.sharp_cea_720s_nrt, 4-day backfill)
   Downloadflareevent.ipynb        NOAA GOES X-ray flare catalogue retrieval
 artifacts/
   K_3000/                         Main configuration (K = 3000)
@@ -78,9 +81,18 @@ Raw inputs are public and are **not** redistributed here.
 | SDO/HMI | SHARP CEA vector magnetograms, `hmi.sharp_cea_720s_nrt` | [JSOC, Stanford](http://jsoc.stanford.edu/) |
 | NOAA SWPC | GOES X-ray flare event list | [NCEI](https://www.ngdc.noaa.gov/stp/space-weather.html) |
 
-Retrieval is implemented in `data/sharp_download.py`, which queries the JSOC
-AJAX endpoint for the 30 keywords used throughout this work (25 SHARP
-parameters plus `T_REC`, `HARPNUM`, `NOAA_AR`, `LAT_FWT`, `LON_FWT`).
+Retrieval is implemented in two scripts:
+
+- **`data/sharp_bulk_download.ipynb`** — the historical archive. Downloads
+  `hmi.sharp_cea_720s` month by month over 2010–2025 (cells 0–1), writing one
+  CSV per month as `sharp_YYYY_MM.csv`, then merges them. It requests all
+  available keywords for the series, which includes the 25 SHARP parameters
+  plus `T_REC`, `HARPNUM`, `NOAA_AR`, `LAT_FWT`, `LON_FWT`. The later cells
+  (2, 3, 6, 7) are variants that additionally request CGEM Lorentz parameters;
+  they are kept for completeness but were not used for the results in the paper.
+- **`data/sharp_download.py`** — the operational path. Queries the JSOC AJAX
+  endpoint for `hmi.sharp_cea_720s_nrt` with an explicit 30-keyword list and a
+  4-day rolling backfill, keeping the live service's master CSV current.
 
 A SHARP record is labelled positive if its active region produces an M- or
 X-class flare within the following 24 hours.
