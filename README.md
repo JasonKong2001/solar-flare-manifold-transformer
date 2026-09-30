@@ -243,6 +243,18 @@ MEDIUM: 0.079–0.150, HIGH: 0.150–0.300, CRITICAL: ≥0.300).
 
 Public service: <https://swf.must.edu.mo>
 
+The web frontend is gated by a shared access token that `flask_api.py` reads
+from the `SWF_ACCESS_TOKEN` environment variable — no credential is stored in
+this repository. Export it before launching:
+
+```bash
+export SWF_ACCESS_TOKEN='...'
+python flask_api.py
+```
+
+Requests from outside localhost are refused when the variable is unset
+(fail closed).
+
 ---
 
 ## Citation

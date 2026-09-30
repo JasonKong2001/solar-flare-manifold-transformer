@@ -183,7 +183,11 @@ def _no_cache_html(resp):
     return resp
 CORS(app)
 
-ACCESS_TOKEN = "MUST_Solarflareprediction2026"
+# Shared access token for the web frontend. Read from the environment so that no
+# credential is committed to this repository; the deployment exports
+# SWF_ACCESS_TOKEN before launching the server. Requests are refused when the
+# variable is unset, so the service fails closed rather than open.
+ACCESS_TOKEN = os.environ.get("SWF_ACCESS_TOKEN", "")
 
 @app.before_request
 def check_access():
@@ -193,14 +197,14 @@ def check_access():
     if request.path.startswith('/image/'):
         return
     token = request.args.get('token') or request.cookies.get('auth_token')
-    if token != ACCESS_TOKEN:
+    if (not ACCESS_TOKEN) or token != ACCESS_TOKEN:
         return make_response('🔒 Access Denied. Please add ?token=YOUR_TOKEN to the URL.', 403)
 
 @app.after_request
 def set_auth_cookie(response):
     from flask import request
     token = request.args.get('token')
-    if token == ACCESS_TOKEN:
+    if ACCESS_TOKEN and token == ACCESS_TOKEN:
         response.set_cookie('auth_token', token, max_age=86400*7, httponly=True, samesite='Lax')
     return response
 
