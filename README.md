@@ -22,8 +22,8 @@ pipeline/
                                   feature engineering, split, t-SNE manifold,
                                   gating, Transformer training, calibration)
 data/
-  sharp_bulk_download.ipynb       Historical bulk retrieval of hmi.sharp_cea_720s
-                                  (2010-2025, rolling monthly -> sharp_YYYY_MM.csv)
+  sharp_bulk_download.ipynb       Historical bulk retrieval of the training corpus
+                                  (cell 7 — see "Data" below)
   sharp_download.py               Operational incremental retrieval used by the
                                   live service (hmi.sharp_cea_720s_nrt, 4-day backfill)
   Downloadflareevent.ipynb        NOAA GOES X-ray flare catalogue retrieval
@@ -79,17 +79,30 @@ Raw inputs are public and are **not** redistributed here.
 | Source | Product | Access |
 |---|---|---|
 | SDO/HMI | SHARP CEA vector magnetograms, `hmi.sharp_cea_720s_nrt` | [JSOC, Stanford](http://jsoc.stanford.edu/) |
+| SDO/HMI | Lorentz-force parameters, `cgem.Lorentz` (fallback for six keywords) | [JSOC, Stanford](http://jsoc.stanford.edu/) |
 | NOAA SWPC | GOES X-ray flare event list | [NCEI](https://www.ngdc.noaa.gov/stp/space-weather.html) |
 
 Retrieval is implemented in two scripts:
 
-- **`data/sharp_bulk_download.ipynb`** — the historical archive. Downloads
-  `hmi.sharp_cea_720s` month by month over 2010–2025 (cells 0–1), writing one
-  CSV per month as `sharp_YYYY_MM.csv`, then merges them. It requests all
-  available keywords for the series, which includes the 25 SHARP parameters
-  plus `T_REC`, `HARPNUM`, `NOAA_AR`, `LAT_FWT`, `LON_FWT`. The later cells
-  (2, 3, 6, 7) are variants that additionally request CGEM Lorentz parameters;
-  they are kept for completeness but were not used for the results in the paper.
+- **`data/sharp_bulk_download.ipynb`** — the historical archive that produced the
+  training corpus. It downloads month by month over 2010–2025 (rolling window,
+  resumable, with automatic 5-day chunking when a whole month fails) and writes
+  one CSV per month. **Cell 7 is the configuration that produced the corpus**;
+  cells 0–3 and 6 are earlier variants (pure SHARP, or SHARP + CGEM without the
+  flux-weighted coordinates) and are kept for provenance.
+
+  Cell 7 issues two JSOC queries per month:
+
+  | Series | Keywords | Role |
+  |---|---|---|
+  | `hmi.sharp_cea_720s_nrt` | 30 — the 25 SHARP parameters plus `T_REC`, `HARPNUM`, `NOAA_AR`, `LAT_FWT`, `LON_FWT` | primary |
+  | `cgem.Lorentz` | `T_REC`, `HARPNUM`, `TOTFX`, `TOTFY`, `TOTFZ`, `EPSX`, `EPSY`, `EPSZ` | fallback |
+
+  Six keywords (`TOTFX`, `TOTFY`, `TOTFZ`, `EPSX`, `EPSY`, `EPSZ`) appear in both
+  series. The merge takes the SHARP value where present and falls back to the
+  CGEM value otherwise (`combine_first`), then drops the suffixed columns.
+  Output files are named `sharp_cgem_YYYY_MM.csv`.
+
 - **`data/sharp_download.py`** — the operational path. Queries the JSOC AJAX
   endpoint for `hmi.sharp_cea_720s_nrt` with an explicit 30-keyword list and a
   4-day rolling backfill, keeping the live service's master CSV current.
